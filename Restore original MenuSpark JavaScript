@@ -1,0 +1,543 @@
+
+/* MenuSpark frontend JavaScript
+ * Extracted from the supplied index.html.
+ * Requires qrcodejs and Supabase JS v2 to be loaded before this file.
+ */
+
+
+
+/* ===== Original inline script 1 ===== */
+/* MenuSpark Phase 1: local menu editor, guest menu and QR generator.
+   No accounts or cloud database. Menu changes use this browser's localStorage. */
+(function () {
+  "use strict";
+  var STORAGE_KEY = "menuspark-menu-v1";
+  var demoItems = [
+    {id:"d1",name:"Paneer Tikka",description:"Cottage cheese marinated in curd and tandoor spices, with mint chutney.",price:220,category:"starters",type:"veg"},
+    {id:"d2",name:"Chicken Malai Tikka",description:"Boneless chicken in cream and cardamom, charred in the tandoor.",price:290,category:"starters",type:"nonveg"},
+    {id:"d3",name:"Hara Bhara Kebab",description:"Spinach, green peas and potato patties, pan-seared with cumin.",price:180,category:"starters",type:"veg"},
+    {id:"d4",name:"Dal Makhani",description:"Black lentils slow-cooked with butter and cream.",price:210,category:"mains",type:"veg"},
+    {id:"d5",name:"Butter Chicken",description:"Tandoori chicken in a tomato and cashew gravy.",price:320,category:"mains",type:"nonveg"},
+    {id:"d6",name:"Butter Naan",description:"Soft tandoor bread brushed with butter.",price:45,category:"mains",type:"veg"},
+    {id:"d7",name:"Gulab Jamun",description:"Milk dumplings in rose-cardamom syrup, served warm.",price:90,category:"desserts",type:"veg"},
+    {id:"d8",name:"Rabri Falooda",description:"Chilled milk, vermicelli, basil seeds and rabri.",price:150,category:"desserts",type:"veg"},
+    {id:"d9",name:"Masala Chai",description:"Milk tea simmered with ginger and cardamom.",price:30,category:"drinks",type:"veg"},
+    {id:"d10",name:"Mango Lassi",description:"Thick chilled yoghurt drink with mango pulp.",price:110,category:"drinks",type:"veg"}
+  ];
+  var categories = ["starters", "mains", "desserts", "drinks"];
+  var categoryLabels = {starters:"Starters",mains:"Mains",desserts:"Desserts",drinks:"Drinks"};
+  var items = loadItems();
+  function loadItems() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return demoItems.map(function (x) { return Object.assign({}, x); });
+      var parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) throw new Error("Invalid menu data");
+      return parsed.filter(function (x) { return x && typeof x.name === "string" && categories.indexOf(x.category) !== -1; });
+    } catch (e) { return demoItems.map(function (x) { return Object.assign({}, x); }); }
+  }
+  function saveItems() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); return true; }
+    catch (e) { setStatus("Could not save. Your browser storage may be full or disabled."); return false; }
+  }
+  function el(id) { return document.getElementById(id); }
+  function setStatus(message) { var node = el("editorStatus"); if (node) node.textContent = message; }
+  function safeText(value) { return String(value == null ? "" : value); }
+  function renderGuestMenu() {
+    categories.forEach(function (category) {
+      var panel = el("panel-" + category);
+      if (!panel) return;
+      panel.textContent = "";
+      var matches = items.filter(function (item) { return item.category === category; });
+      if (!matches.length) {
+        var empty = document.createElement("p"); empty.className = "empty-menu"; empty.textContent = "No dishes in this category yet."; panel.appendChild(empty); return;
+      }
+      matches.forEach(function (item) {
+        var row = document.createElement("div"); row.className = "menu-item";
+        var dot = document.createElement("span"); dot.className = item.type === "nonveg" ? "nonveg-dot" : "veg-dot";
+        dot.setAttribute("role", "img"); dot.setAttribute("aria-label", item.type === "nonveg" ? "Non-vegetarian" : "Vegetarian");
+        var body = document.createElement("div");
+        var name = document.createElement("h4"); name.textContent = safeText(item.name);
+        var desc = document.createElement("p"); desc.textContent = safeText(item.description);
+        body.appendChild(name); if (item.description) body.appendChild(desc);
+        var price = document.createElement("b"); price.textContent = "₹" + Number(item.price).toLocaleString("en-IN");
+        row.appendChild(dot); row.appendChild(body); row.appendChild(price); panel.appendChild(row);
+      });
+    });
+  }
+  function renderOwnerList() {
+    var list = el("ownerItemList"); if (!list) return; list.textContent = "";
+    if (!items.length) { list.textContent = "Your menu is empty. Add your first dish above."; return; }
+    items.forEach(function (item) {
+      var row = document.createElement("div"); row.className = "owner-item";
+      var info = document.createElement("span"); info.textContent = item.name + " · " + categoryLabels[item.category] + " · ₹" + Number(item.price).toLocaleString("en-IN");
+      var actions = document.createElement("span"); actions.className = "owner-item-actions";
+      var edit = document.createElement("button"); edit.type = "button"; edit.className = "btn btn-ghost btn-sm"; edit.textContent = "Edit";
+      edit.addEventListener("click", function () { startEdit(item.id); });
+      var remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-ghost btn-sm"; remove.textContent = "Delete";
+      remove.addEventListener("click", function () {
+        if (!window.confirm("Delete “" + item.name + "” from this menu?")) return;
+        items = items.filter(function (x) { return x.id !== item.id; }); saveItems(); renderAll(); setStatus("Dish deleted.");
+      });
+      actions.appendChild(edit); actions.appendChild(remove); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
+    });
+  }
+  function renderAll() { renderGuestMenu(); renderOwnerList(); }
+  function resetForm() { el("menuItemForm").reset(); el("editingId").value = ""; el("saveItem").textContent = "Add dish"; el("cancelEdit").hidden = true; }
+  function startEdit(id) {
+    var item = items.find(function (x) { return x.id === id; }); if (!item) return;
+    el("editingId").value = item.id; el("itemName").value = item.name; el("itemCategory").value = item.category;
+    el("itemPrice").value = item.price; el("itemType").value = item.type; el("itemDescription").value = item.description || "";
+    el("saveItem").textContent = "Save changes"; el("cancelEdit").hidden = false; el("itemName").focus();
+  }
+  function setupEditor() {
+    var toggle = el("toggleEditor"), editor = el("menuEditor");
+    toggle.addEventListener("click", function () { var open = editor.hidden; editor.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Close editor" : "Open editor"; });
+    el("menuItemForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = el("itemName").value.trim(), price = Number(el("itemPrice").value);
+      if (!name || !Number.isFinite(price) || price < 0 || price > 99999) { setStatus("Enter a dish name and a valid price."); return; }
+      var id = el("editingId").value;
+      var record = {id:id || "item-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),name:name,description:el("itemDescription").value.trim(),price:Math.round(price),category:el("itemCategory").value,type:el("itemType").value};
+      if (id) { items = items.map(function (x) { return x.id === id ? record : x; }); } else { items.push(record); }
+      if (saveItems()) { renderAll(); resetForm(); setStatus(id ? "Dish updated and saved on this device." : "Dish added and saved on this device."); }
+    });
+    el("cancelEdit").addEventListener("click", resetForm);
+    el("resetMenu").addEventListener("click", function () {
+      if (!window.confirm("Restore the original demo menu? Your current local edits will be replaced.")) return;
+      items = demoItems.map(function (x) { return Object.assign({}, x); }); saveItems(); renderAll(); resetForm(); setStatus("Demo menu restored.");
+    });
+  }
+  function setupTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[role="tab"][data-tab]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.menu-panel[role="tabpanel"]'));
+    function activate(tab) {
+      if (!tab) return;
+      var target = el(tab.getAttribute("aria-controls")); if (!target) return;
+      tabs.forEach(function (t) { var active = t === tab; t.classList.toggle("is-active", active); t.setAttribute("aria-selected", String(active)); t.tabIndex = active ? 0 : -1; });
+      panels.forEach(function (p) { p.hidden = p !== target; });
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { activate(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0; else if (event.key === "End") next = tabs.length - 1; else return;
+        event.preventDefault(); activate(tabs[next]); tabs[next].focus();
+      });
+    });
+    if (tabs.length) activate(tabs[0]);
+  }
+  function setupQr() {
+    var urlInput = el("menuUrl"), output = el("qrOutput");
+    el("generateQr").addEventListener("click", function () {
+      var url = urlInput.value.trim(); output.textContent = "";
+      if (!/^https:\/\//i.test(url)) { output.textContent = "Enter the public HTTPS link to your published menu. A local file link cannot be scanned by customers."; return; }
+      if (typeof window.QRCode !== "function") { output.textContent = "QR library did not load. Check your internet connection and try again."; return; }
+      var holder = document.createElement("div"); holder.className = "qr-code"; output.appendChild(holder);
+      try { new window.QRCode(holder, {text:url,width:220,height:220,colorDark:"#0B3D26",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.H}); }
+      catch (e) { output.textContent = "Could not generate the QR code. Check the URL and try again."; }
+    });
+    if (location.protocol === "https:") urlInput.value = location.href.split("#")[0];
+  }
+  function setupNavigation() {
+    var toggle = el("navToggle"), menu = el("mobileMenu");
+    function setMenu(open) { if (!toggle || !menu) return; toggle.setAttribute("aria-expanded",String(open)); toggle.setAttribute("aria-label",open?"Close menu":"Open menu"); menu.hidden = !open; }
+    if (toggle && menu) {
+      toggle.addEventListener("click",function(){setMenu(toggle.getAttribute("aria-expanded")!=="true");});
+      menu.addEventListener("click",function(event){if(event.target.closest("a,button"))setMenu(false);});
+      document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!menu.hidden){setMenu(false);toggle.focus();}});
+    }
+  }
+  function setupDialogs() {
+    var dialog=el("infoDialog"), title=el("dialogTitle"), message=el("dialogMessage"), close=el("dialogClose"), last=null;
+    document.querySelectorAll(".js-open-dialog").forEach(function(button){button.addEventListener("click",function(){if(!dialog)return;title.textContent=button.dataset.title||"Not available";message.textContent=button.dataset.message||"This feature is not available yet.";last=button;if(dialog.showModal)dialog.showModal();else dialog.setAttribute("open","");close.focus();});});
+    function closeDialog(){if(dialog.close&&dialog.open)dialog.close();else{dialog.removeAttribute("open");if(last)last.focus();}}
+    if(dialog){close.addEventListener("click",closeDialog);dialog.addEventListener("close",function(){if(last&&document.contains(last))last.focus();last=null;});}
+  }
+  var year = el("year"); if (year) year.textContent = String(new Date().getFullYear());
+  setupNavigation(); setupTabs(); setupEditor(); setupQr(); setupDialogs(); renderAll();
+})();
+
+/* ===== Original inline script 2 ===== */
+(function () {
+    "use strict";
+    var SUPABASE_URL = "https://lougthlywbsuzcbjkvbl.supabase.co";
+    var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JR95hQYcirOyz1eMoHGkvQ_KdK_dAu9";
+    var client = null, mode = "signup";
+    var landingMain = document.getElementById("main");
+    var siteHeader = document.querySelector(".site-header");
+    var siteFooter = document.querySelector(".site-footer");
+    var dashboard = document.getElementById("ownerDashboard");
+    var workspace = document.getElementById("menuWorkspace");
+    var selectedRestaurant = null;
+    var categoryCache = [];
+    var dialog = document.getElementById("authDialog");
+    var form = document.getElementById("authForm");
+    var email = document.getElementById("authEmail");
+    var password = document.getElementById("authPassword");
+    var status = document.getElementById("authStatus");
+    var submit = document.getElementById("authSubmit");
+    var title = document.getElementById("authTitle");
+    var intro = document.getElementById("authIntro");
+    var switchText = document.getElementById("authSwitchText");
+    var switchButton = document.getElementById("authSwitch");
+
+    function showDashboard(user) {
+      if (landingMain) landingMain.hidden = true;
+      if (siteHeader) siteHeader.hidden = true;
+      if (siteFooter) siteFooter.hidden = true;
+      workspace.hidden = true;
+      dashboard.hidden = false;
+      document.getElementById("ownerEmail").textContent = user && user.email ? user.email : "";
+      loadRestaurants();
+    }
+    function showLanding() {
+      dashboard.hidden = true;
+      workspace.hidden = true;
+      if (landingMain) landingMain.hidden = false;
+      if (siteHeader) siteHeader.hidden = false;
+      if (siteFooter) siteFooter.hidden = false;
+    }
+    function setRestaurantStatus(message, isError) {
+      var node = document.getElementById("restaurantStatus");
+      node.textContent = message || "";
+      node.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    function slugify(value) {
+      return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    async function loadRestaurants() {
+      var list = document.getElementById("restaurantList");
+      list.textContent = "Loading your restaurants…";
+      var result = await client.from("restaurants")
+        .select("id,name,slug,description,is_published,created_at")
+        .order("created_at", { ascending: false });
+      if (result.error) {
+        list.textContent = "Could not load restaurants: " + result.error.message;
+        return;
+      }
+      if (!result.data.length) {
+        list.textContent = "No restaurants yet. Use the form above to create your first restaurant.";
+        return;
+      }
+      list.innerHTML = "";
+      result.data.forEach(function (restaurant) {
+        var row = document.createElement("article");
+        row.className = "restaurant-row";
+        var name = document.createElement("strong");
+        name.textContent = restaurant.name;
+        var slug = document.createElement("div");
+        slug.className = "restaurant-meta";
+        slug.textContent = "Menu address: " + restaurant.slug;
+        var status = document.createElement("span");
+        status.className = "restaurant-status";
+        status.textContent = restaurant.is_published ? "Published" : "Draft";
+        row.append(name, slug, status);
+        var manage = document.createElement("button");
+        manage.type = "button";
+        manage.className = "btn btn-outline btn-sm";
+        manage.textContent = "Manage menu";
+        manage.style.marginTop = "12px";
+        manage.addEventListener("click", function () { openMenuWorkspace(restaurant); });
+        row.appendChild(manage);
+        if (restaurant.description) {
+          var description = document.createElement("p");
+          description.textContent = restaurant.description;
+          row.appendChild(description);
+        }
+        list.appendChild(row);
+      });
+    }
+
+    function showRestaurantsView() {
+      workspace.hidden = true;
+      dashboard.hidden = false;
+    }
+    function openMenuWorkspace(restaurant) {
+      selectedRestaurant = restaurant;
+      document.getElementById("workspaceRestaurantName").textContent = restaurant.name;
+      dashboard.hidden = true;
+      workspace.hidden = false;
+      loadCategoriesAndItems();
+    }
+    function setWorkspaceStatus(id, message, isError) {
+      var node = document.getElementById(id);
+      node.textContent = message || "";
+      node.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    async function loadCategoriesAndItems() {
+      if (!selectedRestaurant) return;
+      var catResult = await client.from("categories")
+        .select("id,name,display_order")
+        .eq("restaurant_id", selectedRestaurant.id)
+        .order("display_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (catResult.error) {
+        setWorkspaceStatus("categoryStatus", "Could not load categories: " + catResult.error.message, true);
+        return;
+      }
+      categoryCache = catResult.data || [];
+      var catList = document.getElementById("categoryList");
+      catList.innerHTML = "";
+      var select = document.getElementById("cloudItemCategory");
+      select.innerHTML = '<option value="">Uncategorized</option>';
+      categoryCache.forEach(function (category) {
+        var chip = document.createElement("span");
+        chip.className = "category-chip";
+        chip.textContent = category.name;
+        catList.appendChild(chip);
+        var option = document.createElement("option");
+        option.value = category.id;
+        option.textContent = category.name;
+        select.appendChild(option);
+      });
+      if (!categoryCache.length) catList.textContent = "No categories yet. Add one above.";
+      var itemResult = await client.from("menu_items")
+        .select("id,name,description,price,item_type,is_available,category_id")
+        .eq("restaurant_id", selectedRestaurant.id)
+        .order("display_order", { ascending: true })
+        .order("name", { ascending: true });
+      var itemList = document.getElementById("menuItemList");
+      if (itemResult.error) {
+        itemList.textContent = "Could not load menu items: " + itemResult.error.message;
+        return;
+      }
+      itemList.innerHTML = "";
+      if (!itemResult.data.length) {
+        itemList.textContent = "No menu items yet. Add your first item above.";
+        return;
+      }
+      itemResult.data.forEach(function (item) {
+        var row = document.createElement("article");
+        row.className = "menu-item-row";
+        var info = document.createElement("div");
+        var name = document.createElement("strong");
+        name.textContent = item.name;
+        var price = document.createElement("div");
+        price.className = "restaurant-meta";
+        price.textContent = "₹" + Number(item.price).toFixed(2) + " · " + item.item_type.replace("_", " ");
+        info.append(name, price);
+        if (item.description) {
+          var description = document.createElement("p");
+          description.textContent = item.description;
+          info.appendChild(description);
+        }
+        var category = categoryCache.find(function (c) { return c.id === item.category_id; });
+        if (category) {
+          var cat = document.createElement("div");
+          cat.className = "restaurant-meta";
+          cat.textContent = category.name;
+          info.appendChild(cat);
+        }
+        var actions = document.createElement("div");
+        actions.className = "menu-item-actions";
+        var availability = document.createElement("span");
+        availability.className = "restaurant-status";
+        availability.textContent = item.is_available ? "Available" : "Sold out";
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "small-action";
+        toggle.textContent = item.is_available ? "Mark sold out" : "Mark available";
+        toggle.addEventListener("click", function () { toggleItemAvailability(item); });
+        actions.append(availability, toggle);
+        row.append(info, actions);
+        itemList.appendChild(row);
+      });
+    }
+    async function toggleItemAvailability(item) {
+      var result = await client.from("menu_items")
+        .update({ is_available: !item.is_available })
+        .eq("id", item.id)
+        .eq("restaurant_id", selectedRestaurant.id);
+      if (result.error) {
+        setWorkspaceStatus("itemStatus", "Could not update item: " + result.error.message, true);
+        return;
+      }
+      setWorkspaceStatus("itemStatus", "Item availability updated.");
+      loadCategoriesAndItems();
+    }
+
+    function say(message, isError) {
+      status.textContent = message;
+      status.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    function setMode(next) {
+      mode = next;
+      var signingUp = mode === "signup";
+      title.textContent = signingUp ? "Create your account" : "Welcome back";
+      intro.textContent = signingUp ? "Register with your email to get started." : "Log in to your MenuSpark account.";
+      submit.textContent = signingUp ? "Create account" : "Log in";
+      password.autocomplete = signingUp ? "new-password" : "current-password";
+      switchText.textContent = signingUp ? "Already have an account?" : "New to MenuSpark?";
+      switchButton.textContent = signingUp ? "Log in" : "Create account";
+      say("");
+    }
+    function openAuth(next) {
+      setMode(next || "signup");
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+      email.focus();
+    }
+    function closeAuth() {
+      if (dialog.close && dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+    }
+    document.querySelectorAll(".js-auth-open").forEach(function (button) {
+      button.addEventListener("click", function () { openAuth(button.dataset.authMode); });
+    });
+    document.getElementById("authClose").addEventListener("click", closeAuth);
+    switchButton.addEventListener("click", function () {
+      setMode(mode === "signup" ? "login" : "signup");
+    });
+
+    if (window.supabase && window.supabase.createClient) {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } else {
+      say("Supabase library could not load. Check your internet connection and reopen this page.", true);
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!client) { say("Supabase is not connected. Check your internet connection.", true); return; }
+      var address = email.value.trim();
+      var secret = password.value;
+      submit.disabled = true;
+      submit.textContent = mode === "signup" ? "Creating account…" : "Logging in…";
+      say("Connecting securely to Supabase…");
+      try {
+        var result = mode === "signup"
+          ? await client.auth.signUp({ email: address, password: secret })
+          : await client.auth.signInWithPassword({ email: address, password: secret });
+        if (result.error) throw result.error;
+        if (mode === "signup" && result.data.user && !result.data.session) {
+          say("Registration received. Check your email and confirm your address, then return here to log in.");
+        } else if (result.data.user) {
+          say("Signed in as " + result.data.user.email + ".");
+          password.value = "";
+          closeAuth();
+          showDashboard(result.data.user);
+        } else {
+          say("Request completed. Check your email for the next step.");
+        }
+      } catch (error) {
+        say(error.message || "Authentication failed. Please try again.", true);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = mode === "signup" ? "Create account" : "Log in";
+      }
+    });
+
+
+    document.getElementById("backToRestaurants").addEventListener("click", showRestaurantsView);
+    document.getElementById("refreshMenu").addEventListener("click", loadCategoriesAndItems);
+    document.getElementById("categoryForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!selectedRestaurant) return;
+      var name = document.getElementById("categoryName").value.trim();
+      if (!name) return;
+      var button = document.getElementById("categorySubmit");
+      button.disabled = true;
+      button.textContent = "Adding…";
+      try {
+        var result = await client.from("categories").insert({
+          restaurant_id: selectedRestaurant.id,
+          name: name
+        }).select("id").single();
+        if (result.error) throw result.error;
+        document.getElementById("categoryForm").reset();
+        setWorkspaceStatus("categoryStatus", "Category added.");
+        await loadCategoriesAndItems();
+      } catch (error) {
+        setWorkspaceStatus("categoryStatus", error.message || "Could not add category.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Add category";
+      }
+    });
+    document.getElementById("itemForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!selectedRestaurant) return;
+      var name = document.getElementById("cloudItemName").value.trim();
+      var price = Number(document.getElementById("cloudItemPrice").value);
+      if (!name || !Number.isFinite(price) || price < 0) {
+        setWorkspaceStatus("itemStatus", "Enter a valid item name and non-negative price.", true);
+        return;
+      }
+      var button = document.getElementById("itemSubmit");
+      button.disabled = true;
+      button.textContent = "Adding…";
+      try {
+        var payload = {
+          restaurant_id: selectedRestaurant.id,
+          name: name,
+          description: document.getElementById("cloudItemDescription").value.trim() || null,
+          price: price,
+          item_type: document.getElementById("cloudItemType").value,
+          category_id: document.getElementById("cloudItemCategory").value || null
+        };
+        var result = await client.from("menu_items").insert(payload).select("id").single();
+        if (result.error) throw result.error;
+        document.getElementById("itemForm").reset();
+        setWorkspaceStatus("itemStatus", "Menu item added.");
+        await loadCategoriesAndItems();
+      } catch (error) {
+        setWorkspaceStatus("itemStatus", error.message || "Could not add menu item.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Add menu item";
+      }
+    });
+
+    document.getElementById("restaurantForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!client) return;
+      var name = document.getElementById("restaurantName").value.trim();
+      var description = document.getElementById("restaurantDescription").value.trim();
+      var slug = slugify(name);
+      if (name.length < 2 || !slug) {
+        setRestaurantStatus("Enter a restaurant name containing at least one English letter or number.", true);
+        return;
+      }
+      var button = document.getElementById("restaurantSubmit");
+      button.disabled = true;
+      button.textContent = "Creating…";
+      setRestaurantStatus("Saving your restaurant…");
+      try {
+        var sessionResult = await client.auth.getSession();
+        var user = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
+        if (!user) throw new Error("Your session has expired. Please log in again.");
+        var insertResult = await client.from("restaurants").insert({
+          owner_id: user.id,
+          name: name,
+          slug: slug,
+          description: description || null
+        }).select("id,name,slug").single();
+        if (insertResult.error) throw insertResult.error;
+        document.getElementById("restaurantForm").reset();
+        setRestaurantStatus("Restaurant created successfully.");
+        await loadRestaurants();
+      } catch (error) {
+        setRestaurantStatus(error.message || "Could not create restaurant.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create restaurant";
+      }
+    });
+    document.getElementById("refreshRestaurants").addEventListener("click", loadRestaurants);
+    document.getElementById("ownerLogout").addEventListener("click", async function () {
+      var result = await client.auth.signOut();
+      if (result.error) { setRestaurantStatus(result.error.message, true); return; }
+      showLanding();
+      openAuth("login");
+    });
+    if (client) {
+      client.auth.getSession().then(function (result) {
+        if (result.data && result.data.session) showDashboard(result.data.session.user);
+      });
+      client.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_IN" && session) showDashboard(session.user);
+        if (event === "SIGNED_OUT") showLanding();
+      });
+    }
+  })();
