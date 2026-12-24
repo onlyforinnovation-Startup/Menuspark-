@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#0F5132" />
+  <meta name="description" content="MenuSpark is a planned QR menu platform for Indian restaurants. This is a landing page preview; the product is not launched yet." />
+  <title>MenuSpark | QR Menu Prototype</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <style>
+/* MenuSpark Phase 1 styles. Mobile-first: base rules are for phones,
+   then @media (min-width) blocks at the bottom add tablet and desktop layouts. */
+
+/* ---------- Colours, sizes, fonts (change them here) ---------- */
+:root {
+  --green-900: #0B3D26;
+  --green-700: #0F5132;
+  --green-600: #17704A;
+  --green-100: #E6F2EB;
+  --saffron-600: #C4620F; /* darkened so white text stays readable */
+  --saffron-500: #E07B1A;
+  --ink-900: #1C1B19;
+  --ink-700: #4A4842;
+  --ink-600: #5F5C55;
+  --line: #E7E3DA;
+  --alt: #F7F5EF;
+  --veg: #138808;
+  --nonveg: #B3261E;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --shadow: 0 8px 24px rgba(28, 27, 25, .08);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --header-h: 64px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px); /* keeps headings clear of the sticky header */
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font: 16px/1.6 var(--font);
+  color: var(--ink-900);
+  background: #fff;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.1rem, 8vw, 3.6rem); letter-spacing: -.02em; }
+h2 { font-size: clamp(1.6rem, 5vw, 2.3rem); letter-spacing: -.01em; }
+h3, .h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; }
+p { margin: 0 0 1em; color: var(--ink-700); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: var(--green-700); text-decoration: none; }
+[hidden] { display: none !important; } /* makes the hidden attribute always win */
+.accent { color: var(--saffron-600); }
+
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--saffron-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 300;
+  background: var(--green-700); color: #fff; padding: 10px 14px; border-radius: 8px;
+}
+.skip-link:focus { top: 12px; }
+
+.container { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: 20px; }
+.hero-copy, .hero-visual, .card, .menu-item > div { min-width: 0; }
+.container.narrow { max-width: 760px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 18px;
+  font: inherit; font-weight: 700;
+  border: 2px solid transparent; border-radius: 999px;
+  cursor: pointer; white-space: nowrap;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(.97); }
+.btn-sm { min-height: 40px; padding: 8px 14px; font-size: .92rem; }
+.btn-lg { min-height: 52px; padding: 14px 26px; font-size: 1.02rem; }
+.btn-block { width: 100%; }
+.btn-primary { background: var(--saffron-600); color: #fff; box-shadow: 0 6px 16px rgba(196, 98, 15, .28); }
+.btn-primary:hover { background: #AD560C; }
+.btn-outline { background: transparent; color: var(--green-700); border-color: var(--green-700); }
+.btn-outline:hover, .btn-ghost:hover { background: var(--green-100); }
+.btn-ghost { background: transparent; color: var(--green-700); }
+
+/* ---------- Preview notice bar ---------- */
+.notice {
+  margin: 0; padding: 8px 16px;
+  background: var(--green-900); color: #fff;
+  font-size: .85rem; text-align: center;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255, 255, 255, .95);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-wrap { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.logo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1.2rem; color: var(--ink-900); }
+.nav-desktop { display: none; gap: 24px; }
+.nav-desktop a, .nav-mobile a { color: var(--ink-700); font-weight: 600; }
+.nav-desktop a:hover { color: var(--green-700); }
+.nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.nav-actions .btn-ghost { display: none; } /* on phones, Login lives in the mobile menu and hero */
+.nav-actions .btn-primary { padding-inline: 12px; }
+
+.nav-toggle {
+  width: 44px; height: 44px; padding: 0;
+  display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  background: transparent; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+.nav-toggle span { display: block; width: 20px; height: 2px; background: var(--ink-900); border-radius: 2px; transition: transform .25s ease, opacity .25s ease; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-mobile { display: flex; flex-direction: column; padding: 4px 20px 20px; background: #fff; border-top: 1px solid var(--line); }
+.nav-mobile a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); }
+.nav-mobile .btn { margin-top: 16px; }
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: 40px 0 56px;
+  background: radial-gradient(800px 380px at 100% -10%, rgba(224, 123, 26, .16), transparent 60%),
+              radial-gradient(700px 360px at -10% 10%, rgba(23, 112, 74, .13), transparent 60%),
+              var(--alt);
+  overflow: hidden;
+}
+.hero-grid { display: grid; gap: 36px; align-items: center; }
+.eyebrow {
+  display: inline-block; margin-bottom: 14px; padding: 6px 12px;
+  font-size: .85rem; font-weight: 700; color: var(--green-700);
+  background: var(--green-100); border-radius: 999px;
+}
+.lead { font-size: 1.08rem; }
+.hero-copy { animation: rise .6s ease both; } /* the one entrance animation on the page */
+.hero-ctas { display: flex; flex-direction: column; gap: 12px; margin: 24px 0 10px; }
+.hero-note { font-size: .85rem; color: var(--ink-600); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Phone mockup */
+.hero-visual { display: flex; justify-content: center; }
+.phone { width: min(290px, 84vw); padding: 12px; background: var(--ink-900); border-radius: 36px; box-shadow: 0 18px 40px rgba(28, 27, 25, .18); transform: rotate(-2deg); }
+.phone-screen { display: flex; flex-direction: column; gap: 4px; min-height: 400px; padding: 22px 16px 16px; background: #fff; border-radius: 26px; }
+.phone-name { margin: 0; font-weight: 800; color: var(--ink-900); }
+.phone-sub { margin: 0 0 8px; font-size: .78rem; color: var(--ink-600); }
+.phone-item { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: .88rem; }
+.phone-item b { color: var(--green-700); }
+.qr-box { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; background: var(--alt); border-radius: var(--r-md); }
+.qr { width: 96px; height: 96px; fill: #111; }
+.qr-caption { font-size: .7rem; color: var(--ink-600); text-align: center; }
+
+/* Veg / non-veg symbols (the standard Indian food markers) */
+.veg-dot, .nonveg-dot { position: relative; width: 14px; height: 14px; border: 2px solid; border-radius: 2px; flex-shrink: 0; }
+.veg-dot { border-color: var(--veg); }
+.nonveg-dot { border-color: var(--nonveg); }
+.veg-dot::after, .nonveg-dot::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; }
+.veg-dot::after { background: var(--veg); }
+.nonveg-dot::after { background: var(--nonveg); }
+
+/* ---------- Sections ---------- */
+.section { padding: 60px 0; }
+.section-tight { padding: 36px 0 8px; }
+.section-alt { background: var(--alt); }
+.section-head { max-width: 640px; margin: 0 auto 32px; text-align: center; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px; }
+.card p:last-child { margin-bottom: 0; }
+.grid { display: grid; gap: 16px; }
+
+.icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 14px; font-size: 1.5rem; background: var(--green-100); border-radius: 14px; }
+
+.status-grid { display: grid; gap: 16px; }
+.check-list li { position: relative; padding: 6px 0 6px 26px; font-size: .95rem; color: var(--ink-700); }
+.check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--green-600); font-weight: 800; }
+.check-list.pending li::before { content: "–"; color: var(--ink-600); }
+
+.steps { counter-reset: none; }
+.steps .card { position: relative; padding-top: 30px; }
+.step-num { position: absolute; top: -14px; left: 22px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--saffron-600); color: #fff; font-weight: 800; }
+
+/* ---------- Sample menu ---------- */
+.menu-preview { max-width: 760px; margin-inline: auto; padding: 0; overflow: hidden; box-shadow: var(--shadow); }
+.menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 22px; background: linear-gradient(135deg, var(--green-700), var(--green-600)); }
+.menu-head h3 { margin: 0; color: #fff; font-size: 1.3rem; }
+.menu-head p { margin: 2px 0 0; color: rgba(255, 255, 255, .9); font-size: .9rem; }
+.badge { padding: 4px 10px; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .2); border-radius: 999px; }
+
+.tabs { display: flex; gap: 6px; padding: 12px 14px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; min-height: 44px; padding: 8px 18px; font: inherit; font-weight: 700; color: var(--ink-700); background: #fff; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.tab.is-active { color: #fff; background: var(--green-700); border-color: var(--green-700); }
+
+.menu-panel { padding: 6px 22px 16px; }
+.menu-item { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: start; padding: 16px 0; border-bottom: 1px dashed var(--line); }
+.menu-item:last-child { border-bottom: 0; }
+.menu-item .veg-dot, .menu-item .nonveg-dot { margin-top: 5px; }
+.menu-item h4 { margin: 0 0 2px; }
+.menu-item p { margin: 0; font-size: .88rem; color: var(--ink-600); }
+.menu-item b { color: var(--green-700); white-space: nowrap; }
+
+/* ---------- Pricing ---------- */
+.plan { position: relative; display: flex; flex-direction: column; }
+.plan-desc { min-height: 2.6em; font-size: .9rem; color: var(--ink-600); }
+.price { margin: 6px 0 14px; font-size: 2.4rem; font-weight: 800; line-height: 1; color: var(--ink-900); }
+.price span { margin-right: 2px; font-size: 1.3rem; vertical-align: top; color: var(--ink-700); }
+.price small { margin-left: 4px; font-size: .95rem; font-weight: 500; color: var(--ink-600); }
+.plan .check-list { flex: 1; margin-bottom: 20px; }
+.plan-featured { border: 2px solid var(--saffron-500); box-shadow: var(--shadow); }
+.ribbon { position: absolute; top: -12px; right: 18px; padding: 4px 12px; font-size: .78rem; font-weight: 800; color: #fff; background: var(--saffron-600); border-radius: 999px; }
+
+/* ---------- FAQ ---------- */
+.faq-list { display: grid; gap: 12px; }
+.faq-item { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); }
+.faq-item summary { position: relative; display: flex; align-items: center; min-height: 56px; padding: 14px 52px 14px 18px; font-weight: 700; cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 400; color: var(--green-700); }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p { margin: 0; padding: 0 18px 18px; }
+
+/* ---------- Footer ---------- */
+.site-footer { padding: 40px 0 28px; color: rgba(255, 255, 255, .85); background: var(--green-900); font-size: .92rem; }
+.site-footer p { color: rgba(255, 255, 255, .85); margin: 0; }
+.footer-logo { margin-bottom: 6px !important; font-size: 1.2rem; font-weight: 800; color: #fff !important; }
+.site-footer .accent { color: #F6B26B; }
+.footer-grid { display: grid; gap: 20px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+.footer-links a:hover { color: #F6B26B; }
+.copyright { font-size: .82rem; }
+
+/* ---------- Dialog ---------- */
+.dialog { width: min(92vw, 400px); padding: 26px 24px 24px; color: var(--ink-900); border: 0; border-radius: var(--r-lg); box-shadow: 0 18px 40px rgba(28, 27, 25, .25); }
+.dialog[open] { animation: rise .2s ease both; }
+.dialog::backdrop { background: rgba(20, 20, 18, .55); }
+.dialog h2 { font-size: 1.35rem; }
+.dialog p { margin-bottom: 20px; }
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 380px) {
+  .container { padding-inline: 14px; }
+  .logo { font-size: 1.05rem; }
+  .btn-sm { padding: 8px 10px; font-size: .86rem; }
+  .nav-wrap { gap: 4px; }
+  .nav-actions { gap: 4px; }
+  .nav-actions .btn-primary { padding-inline: 9px; font-size: .82rem; }
+}
+
+/* ---------- Tablet: 640px and wider ---------- */
+@media (min-width: 640px) {
+  .container { padding-inline: 28px; }
+  .hero-ctas { flex-direction: row; }
+  .status-grid, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .steps.grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .footer-grid { grid-template-columns: 1fr auto; align-items: center; }
+  .copyright { grid-column: 1 / -1; }
+}
+
+/* ---------- Desktop: 960px and wider ---------- */
+@media (min-width: 960px) {
+  :root { --header-h: 72px; }
+  .nav-desktop { display: flex; }
+  .nav-actions .btn-ghost { display: inline-flex; }
+  .nav-toggle, .nav-mobile { display: none !important; }
+  .hero { padding: 72px 0 88px; }
+  .hero-grid { grid-template-columns: 1.1fr .9fr; gap: 56px; }
+  .section { padding: 88px 0; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .plan-featured { transform: translateY(-8px); }
+  .footer-grid { grid-template-columns: 1.2fr 1fr; }
+}
+
+/* ---------- Respect "reduce motion" phone settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+/* ---------- Phase 1 owner tools ---------- */
+.owner-tools, .qr-tools { max-width: 760px; margin: 22px auto 0; }
+.owner-tools-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.owner-tools-head h3, .qr-tools h3 { margin-bottom:4px; }
+.owner-tools-head p, .qr-tools p { font-size:.9rem; margin-bottom:0; }
+.editor-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0 12px; }
+.editor-form label, .qr-tools label { display:grid; gap:6px; font-weight:700; font-size:.9rem; color:var(--ink-700); }
+.editor-form input, .editor-form select, .editor-form textarea, .qr-tools input { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink-900); font:inherit; font-weight:400; }
+.editor-form input:focus, .editor-form select:focus, .editor-form textarea:focus, .qr-tools input:focus { outline:3px solid rgba(224,123,26,.25); border-color:var(--saffron-500); }
+.editor-description { grid-column:1/-1; }
+.editor-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.editor-note { margin:10px 0 14px !important; font-size:.82rem !important; color:var(--ink-600) !important; }
+.owner-item-list { display:grid; gap:8px; margin:14px 0; }
+.owner-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+.owner-item-actions { display:flex; gap:2px; flex-shrink:0; }
+.owner-item-actions .btn { min-height:36px; padding:5px 9px; }
+.qr-tools > label { margin-top:14px; }
+.qr-tools > input { margin:6px 0 12px; }
+.qr-output { margin-top:14px; }
+.qr-code { display:inline-block; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.qr-code img, .qr-code canvas { display:block; max-width:100%; height:auto; }
+.empty-menu { padding:20px 0; text-align:center; color:var(--ink-600); }
+@media (max-width:600px) { .editor-form { grid-template-columns:1fr; } .editor-description { grid-column:auto; } .owner-tools-head { align-items:flex-start; flex-direction:column; } .owner-item { align-items:flex-start; flex-direction:column; } }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Honest status bar: tells visitors this is a preview -->
+  <p class="notice">Working prototype: menu edits are saved on this device only. Cloud accounts and syncing are not available yet.</p>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a href="#top" class="logo" aria-label="MenuSpark, back to top">
+        <span aria-hidden="true">🍽️</span>
+        <span>Menu<span class="accent">Spark</span></span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#menu-sample">Sample menu</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost btn-sm js-auth-open" data-auth-mode="login">Login</button>
+        <button type="button" class="btn btn-primary btn-sm js-auth-open" data-auth-mode="signup">Get Started</button>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu (hidden until the button above is tapped) -->
+    <nav class="nav-mobile" id="mobileMenu" aria-label="Mobile" hidden>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#menu-sample">Sample menu</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <button type="button" class="btn btn-outline btn-block js-auth-open" data-auth-mode="login">Login</button>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">For Indian restaurants, cafés and bakeries</p>
+          <h1>One scan. Your whole menu.</h1>
+          <p class="lead">MenuSpark is a planned QR menu platform: guests scan a code and read your menu in their phone browser, with no app to install. This page is a preview of the idea.</p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-lg js-auth-open" data-auth-mode="signup">Get Started</button>
+            <button type="button" class="btn btn-outline btn-lg js-auth-open" data-auth-mode="login">Login</button>
+          </div>
+          <p class="hero-note">Both buttons only open a notice for now.</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <p class="phone-name">Spice Route Kitchen</p>
+              <p class="phone-sub">Fictional sample restaurant</p>
+              <div class="phone-item"><span class="veg-dot"></span><span>Paneer Tikka</span><b>₹220</b></div>
+              <div class="phone-item"><span class="nonveg-dot"></span><span>Chicken Malai Tikka</span><b>₹290</b></div>
+              <div class="phone-item"><span class="veg-dot"></span><span>Hara Bhara Kebab</span><b>₹180</b></div>
+              <div class="qr-box">
+                <!-- Decorative drawing. This is NOT a real QR code and will not scan. -->
+                <svg class="qr" viewBox="0 0 25 25" focusable="false">
+                  <path fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1zM18 0h7v7h-7zM19 1v5h5V1zM0 18h7v7H0zM1 19v5h5v-5z" />
+                  <path d="M2 2h3v3H2zM20 2h3v3h-3zM2 20h3v3H2zM9 0h2v2H9zM12 1h3v2h-3zM9 4h3v2H9zM14 4h2v3h-2zM8 8h3v2H8zM13 8h2v2h-2zM16 9h3v3h-3zM21 9h2v2h-2zM0 9h3v2H0zM4 10h2v3H4zM8 12h2v3H8zM12 11h3v2h-3zM18 14h2v2h-2zM22 13h3v3h-3zM0 14h2v2H0zM4 15h3v2H4zM10 17h3v2h-3zM15 17h2v3h-2zM19 18h3v2h-3zM23 20h2v3h-2zM9 21h2v4H9zM13 22h3v2h-3zM18 22h2v3h-2z" />
+                </svg>
+                <span class="qr-caption">Decorative preview, not a working QR code</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATUS ===== -->
+    <section class="section section-tight" id="status">
+      <div class="container">
+        <div class="status-grid">
+          <article class="card">
+            <h2 class="h3">Working in this preview</h2>
+            <ul class="check-list">
+              <li>This responsive landing page</li>
+              <li>Mobile navigation and sample menu tabs</li>
+              <li>Notices for Login and Get Started</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h2 class="h3">Not built yet</h2>
+            <ul class="check-list pending">
+              <li>Accounts, login and registration</li>
+              <li>Menu editor and QR code generation</li>
+              <li>Online ordering and payments</li>
+              <li>Regional language menus (planned)</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <header class="section-head">
+          <h2>What we plan to build</h2>
+          <p>These are goals for the product, not features you can use today.</p>
+        </header>
+        <div class="grid grid-3">
+          <article class="card"><span class="icon" aria-hidden="true">📱</span><h3>No app for guests</h3><p>Guests scan a code and the menu opens in the browser they already have.</p></article>
+          <article class="card"><span class="icon" aria-hidden="true">✏️</span><h3>Easy menu edits</h3><p>Owners will be able to change prices and mark dishes unavailable without reprinting.</p></article>
+          <article class="card"><span class="icon" aria-hidden="true">🥗</span><h3>Veg and non-veg marks</h3><p>The familiar green and red symbols, shown beside every dish.</p></article>
+          <article class="card"><span class="icon" aria-hidden="true">🗂️</span><h3>Categories and specials</h3><p>Starters, mains, thalis, drinks and desserts, with room for daily specials.</p></article>
+          <article class="card"><span class="icon" aria-hidden="true">🎨</span><h3>Your logo and colours</h3><p>A menu that looks like your restaurant, not a generic template.</p></article>
+          <article class="card"><span class="icon" aria-hidden="true">🌐</span><h3>Regional languages</h3><p>Hindi and other Indian languages are planned. None are available yet.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <header class="section-head">
+          <h2>How it is planned to work</h2>
+          <p>This is the intended flow once the product is built.</p>
+        </header>
+        <ol class="grid grid-3 steps">
+          <li class="card"><span class="step-num">1</span><h3>Add your menu</h3><p>Enter dishes, prices and categories in a simple editor.</p></li>
+          <li class="card"><span class="step-num">2</span><h3>Print your QR code</h3><p>Get a code for your tables or counter. It stays the same when the menu changes.</p></li>
+          <li class="card"><span class="step-num">3</span><h3>Guests scan and browse</h3><p>Guests open the menu on their own phones and call the waiter to order.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== SAMPLE MENU ===== -->
+    <section class="section section-alt" id="menu-sample">
+      <div class="container">
+        <header class="section-head">
+          <h2>Live guest menu</h2>
+          <p>Demo restaurant. Use the owner tools below to edit this menu on this device.</p>
+        </header>
+
+        <div class="card menu-preview">
+          <div class="menu-head">
+            <div>
+              <h3>Spice Route Kitchen</h3>
+              <p>North Indian · Sample content</p>
+            </div>
+            <span class="badge">Demo</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Menu categories" aria-orientation="horizontal">
+            <button type="button" class="tab is-active" role="tab" id="tab-starters" aria-selected="true" aria-controls="panel-starters" data-tab="starters">Starters</button>
+            <button type="button" class="tab" role="tab" id="tab-mains" aria-selected="false" aria-controls="panel-mains" data-tab="mains" tabindex="-1">Mains</button>
+            <button type="button" class="tab" role="tab" id="tab-desserts" aria-selected="false" aria-controls="panel-desserts" data-tab="desserts" tabindex="-1">Desserts</button>
+            <button type="button" class="tab" role="tab" id="tab-drinks" aria-selected="false" aria-controls="panel-drinks" data-tab="drinks" tabindex="-1">Drinks</button>
+          </div>
+
+          <div class="menu-panel" id="panel-starters" role="tabpanel" aria-labelledby="tab-starters" tabindex="0"></div>
+          <div class="menu-panel" id="panel-mains" role="tabpanel" aria-labelledby="tab-mains" tabindex="0" hidden></div>
+          <div class="menu-panel" id="panel-desserts" role="tabpanel" aria-labelledby="tab-desserts" tabindex="0" hidden></div>
+          <div class="menu-panel" id="panel-drinks" role="tabpanel" aria-labelledby="tab-drinks" tabindex="0" hidden></div>
+        </div>
+
+        <section class="owner-tools card" aria-labelledby="ownerToolsTitle">
+          <div class="owner-tools-head">
+            <div><h3 id="ownerToolsTitle">Restaurant owner tools</h3><p>Edit the demo menu. Changes stay in this browser on this device.</p></div>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleEditor" aria-expanded="false" aria-controls="menuEditor">Open editor</button>
+          </div>
+          <div id="menuEditor" hidden>
+            <form id="menuItemForm" class="editor-form">
+              <input type="hidden" id="editingId" />
+              <label>Dish name<input id="itemName" maxlength="60" required placeholder="e.g. Veg Biryani" /></label>
+              <label>Category<select id="itemCategory"><option value="starters">Starters</option><option value="mains">Mains</option><option value="desserts">Desserts</option><option value="drinks">Drinks</option></select></label>
+              <label>Price (₹)<input id="itemPrice" type="number" min="0" max="99999" step="1" required placeholder="180" /></label>
+              <label>Type<select id="itemType"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+              <label class="editor-description">Description<textarea id="itemDescription" maxlength="180" rows="2" placeholder="Short dish description"></textarea></label>
+              <div class="editor-actions"><button class="btn btn-primary" type="submit" id="saveItem">Add dish</button><button class="btn btn-ghost" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+            </form>
+            <p class="editor-note" id="editorStatus" role="status" aria-live="polite"></p>
+            <div id="ownerItemList" class="owner-item-list"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="resetMenu">Restore demo menu</button>
+          </div>
+        </section>
+
+        <section class="qr-tools card" aria-labelledby="qrTitle">
+          <h3 id="qrTitle">Create your menu QR code</h3>
+          <p>After publishing this page, paste its public HTTPS link below. The QR code will open that link.</p>
+          <label for="menuUrl">Published menu URL</label>
+          <input id="menuUrl" type="url" inputmode="url" placeholder="https://your-menu.example" />
+          <button type="button" class="btn btn-primary" id="generateQr">Generate QR code</button>
+          <div id="qrOutput" class="qr-output" aria-live="polite"></div>
+          <p class="editor-note">The QR code uses the URL you enter. Do not print it until you test it with another phone.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== PRICING ===== -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <header class="section-head">
+          <h2>Proposed pricing</h2>
+          <p><strong>These prices are proposals and may change after we talk to restaurant owners.</strong> Nothing can be bought yet. Taxes and billing terms are not decided.</p>
+        </header>
+
+        <div class="grid grid-4">
+          <article class="card plan">
+            <h3>Free</h3>
+            <p class="plan-desc">Proposed: one small menu to try.</p>
+            <p class="price"><span>₹</span>0<small>/month</small></p>
+            <ul class="check-list"><li>1 menu</li><li>Up to 30 items</li><li>Basic QR code</li></ul>
+            <button type="button" class="btn btn-outline btn-block js-open-dialog" data-title="Plans not available yet" data-message="Plans cannot be selected or bought yet. Pricing is proposed and may change.">Choose Free</button>
+          </article>
+          <article class="card plan">
+            <h3>Starter</h3>
+            <p class="plan-desc">Proposed: a single café or small restaurant.</p>
+            <p class="price"><span>₹</span>99<small>/month</small></p>
+            <ul class="check-list"><li>1 menu</li><li>Up to 100 items</li><li>Printable table QR cards</li></ul>
+            <button type="button" class="btn btn-outline btn-block js-open-dialog" data-title="Plans not available yet" data-message="Plans cannot be selected or bought yet. Pricing is proposed and may change.">Choose Starter</button>
+          </article>
+          <article class="card plan plan-featured">
+            <span class="ribbon">Proposed favourite</span>
+            <h3>Pro</h3>
+            <p class="plan-desc">Proposed: busy restaurants with frequent changes.</p>
+            <p class="price"><span>₹</span>199<small>/month</small></p>
+            <ul class="check-list"><li>Up to 3 menus</li><li>Unlimited items</li><li>Sold-out toggles</li><li>Logo and brand colours</li></ul>
+            <button type="button" class="btn btn-primary btn-block js-open-dialog" data-title="Plans not available yet" data-message="Plans cannot be selected or bought yet. Pricing is proposed and may change.">Choose Pro</button>
+          </article>
+          <article class="card plan">
+            <h3>Business</h3>
+            <p class="plan-desc">Proposed: groups with several outlets.</p>
+            <p class="price"><span>₹</span>399<small>/month</small></p>
+            <ul class="check-list"><li>Multiple outlets</li><li>Unlimited menus</li><li>Regional languages (planned)</li></ul>
+            <button type="button" class="btn btn-outline btn-block js-open-dialog" data-title="Plans not available yet" data-message="Plans cannot be selected or bought yet. Pricing is proposed and may change.">Choose Business</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section section-alt" id="faq">
+      <div class="container narrow">
+        <header class="section-head"><h2>Questions</h2></header>
+        <div class="faq-list">
+          <details class="faq-item"><summary>Can I sign up today?</summary><p>No. Cloud registration and login are not built yet. Menu edits are stored locally in this browser.</p></details>
+          <details class="faq-item"><summary>Will guests need to install an app?</summary><p>That is the plan: guests would scan the code and open the menu in their browser.</p></details>
+          <details class="faq-item"><summary>Can guests order food through MenuSpark?</summary><p>No. This prototype is for menu browsing only; online ordering is not available.</p></details>
+          <details class="faq-item"><summary>Are the prices final?</summary><p>No. They are proposals and may change. There is no billing system yet.</p></details>
+          <details class="faq-item"><summary>Is Spice Route Kitchen a real customer?</summary><p>No. It is a fictional restaurant made up for this demonstration.</p></details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p class="footer-logo">🍽️ Menu<span class="accent">Spark</span></p>
+        <p>QR menus for Indian restaurants. Working local prototype.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#top">Back to top</a>
+      </nav>
+      <p class="copyright">© <span id="year">2026</span> MenuSpark. Prototype build. Demo restaurant content is fictional.</p>
+    </div>
+  </footer>
+
+  <!-- ===== COMING SOON DIALOG ===== -->
+  <dialog id="infoDialog" class="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
+    <h2 id="dialogTitle">Not available yet</h2>
+    <p id="dialogMessage"></p>
+    <button type="button" class="btn btn-primary btn-block" id="dialogClose">Got it</button>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script>
+/* MenuSpark Phase 1: local menu editor, guest menu and QR generator.
+   No accounts or cloud database. Menu changes use this browser's localStorage. */
+(function () {
+  "use strict";
+  var STORAGE_KEY = "menuspark-menu-v1";
+  var demoItems = [
+    {id:"d1",name:"Paneer Tikka",description:"Cottage cheese marinated in curd and tandoor spices, with mint chutney.",price:220,category:"starters",type:"veg"},
+    {id:"d2",name:"Chicken Malai Tikka",description:"Boneless chicken in cream and cardamom, charred in the tandoor.",price:290,category:"starters",type:"nonveg"},
+    {id:"d3",name:"Hara Bhara Kebab",description:"Spinach, green peas and potato patties, pan-seared with cumin.",price:180,category:"starters",type:"veg"},
+    {id:"d4",name:"Dal Makhani",description:"Black lentils slow-cooked with butter and cream.",price:210,category:"mains",type:"veg"},
+    {id:"d5",name:"Butter Chicken",description:"Tandoori chicken in a tomato and cashew gravy.",price:320,category:"mains",type:"nonveg"},
+    {id:"d6",name:"Butter Naan",description:"Soft tandoor bread brushed with butter.",price:45,category:"mains",type:"veg"},
+    {id:"d7",name:"Gulab Jamun",description:"Milk dumplings in rose-cardamom syrup, served warm.",price:90,category:"desserts",type:"veg"},
+    {id:"d8",name:"Rabri Falooda",description:"Chilled milk, vermicelli, basil seeds and rabri.",price:150,category:"desserts",type:"veg"},
+    {id:"d9",name:"Masala Chai",description:"Milk tea simmered with ginger and cardamom.",price:30,category:"drinks",type:"veg"},
+    {id:"d10",name:"Mango Lassi",description:"Thick chilled yoghurt drink with mango pulp.",price:110,category:"drinks",type:"veg"}
+  ];
+  var categories = ["starters", "mains", "desserts", "drinks"];
+  var categoryLabels = {starters:"Starters",mains:"Mains",desserts:"Desserts",drinks:"Drinks"};
+  var items = loadItems();
+  function loadItems() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return demoItems.map(function (x) { return Object.assign({}, x); });
+      var parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) throw new Error("Invalid menu data");
+      return parsed.filter(function (x) { return x && typeof x.name === "string" && categories.indexOf(x.category) !== -1; });
+    } catch (e) { return demoItems.map(function (x) { return Object.assign({}, x); }); }
+  }
+  function saveItems() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); return true; }
+    catch (e) { setStatus("Could not save. Your browser storage may be full or disabled."); return false; }
+  }
+  function el(id) { return document.getElementById(id); }
+  function setStatus(message) { var node = el("editorStatus"); if (node) node.textContent = message; }
+  function safeText(value) { return String(value == null ? "" : value); }
+  function renderGuestMenu() {
+    categories.forEach(function (category) {
+      var panel = el("panel-" + category);
+      if (!panel) return;
+      panel.textContent = "";
+      var matches = items.filter(function (item) { return item.category === category; });
+      if (!matches.length) {
+        var empty = document.createElement("p"); empty.className = "empty-menu"; empty.textContent = "No dishes in this category yet."; panel.appendChild(empty); return;
+      }
+      matches.forEach(function (item) {
+        var row = document.createElement("div"); row.className = "menu-item";
+        var dot = document.createElement("span"); dot.className = item.type === "nonveg" ? "nonveg-dot" : "veg-dot";
+        dot.setAttribute("role", "img"); dot.setAttribute("aria-label", item.type === "nonveg" ? "Non-vegetarian" : "Vegetarian");
+        var body = document.createElement("div");
+        var name = document.createElement("h4"); name.textContent = safeText(item.name);
+        var desc = document.createElement("p"); desc.textContent = safeText(item.description);
+        body.appendChild(name); if (item.description) body.appendChild(desc);
+        var price = document.createElement("b"); price.textContent = "₹" + Number(item.price).toLocaleString("en-IN");
+        row.appendChild(dot); row.appendChild(body); row.appendChild(price); panel.appendChild(row);
+      });
+    });
+  }
+  function renderOwnerList() {
+    var list = el("ownerItemList"); if (!list) return; list.textContent = "";
+    if (!items.length) { list.textContent = "Your menu is empty. Add your first dish above."; return; }
+    items.forEach(function (item) {
+      var row = document.createElement("div"); row.className = "owner-item";
+      var info = document.createElement("span"); info.textContent = item.name + " · " + categoryLabels[item.category] + " · ₹" + Number(item.price).toLocaleString("en-IN");
+      var actions = document.createElement("span"); actions.className = "owner-item-actions";
+      var edit = document.createElement("button"); edit.type = "button"; edit.className = "btn btn-ghost btn-sm"; edit.textContent = "Edit";
+      edit.addEventListener("click", function () { startEdit(item.id); });
+      var remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-ghost btn-sm"; remove.textContent = "Delete";
+      remove.addEventListener("click", function () {
+        if (!window.confirm("Delete “" + item.name + "” from this menu?")) return;
+        items = items.filter(function (x) { return x.id !== item.id; }); saveItems(); renderAll(); setStatus("Dish deleted.");
+      });
+      actions.appendChild(edit); actions.appendChild(remove); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
+    });
+  }
+  function renderAll() { renderGuestMenu(); renderOwnerList(); }
+  function resetForm() { el("menuItemForm").reset(); el("editingId").value = ""; el("saveItem").textContent = "Add dish"; el("cancelEdit").hidden = true; }
+  function startEdit(id) {
+    var item = items.find(function (x) { return x.id === id; }); if (!item) return;
+    el("editingId").value = item.id; el("itemName").value = item.name; el("itemCategory").value = item.category;
+    el("itemPrice").value = item.price; el("itemType").value = item.type; el("itemDescription").value = item.description || "";
+    el("saveItem").textContent = "Save changes"; el("cancelEdit").hidden = false; el("itemName").focus();
+  }
+  function setupEditor() {
+    var toggle = el("toggleEditor"), editor = el("menuEditor");
+    toggle.addEventListener("click", function () { var open = editor.hidden; editor.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Close editor" : "Open editor"; });
+    el("menuItemForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = el("itemName").value.trim(), price = Number(el("itemPrice").value);
+      if (!name || !Number.isFinite(price) || price < 0 || price > 99999) { setStatus("Enter a dish name and a valid price."); return; }
+      var id = el("editingId").value;
+      var record = {id:id || "item-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),name:name,description:el("itemDescription").value.trim(),price:Math.round(price),category:el("itemCategory").value,type:el("itemType").value};
+      if (id) { items = items.map(function (x) { return x.id === id ? record : x; }); } else { items.push(record); }
+      if (saveItems()) { renderAll(); resetForm(); setStatus(id ? "Dish updated and saved on this device." : "Dish added and saved on this device."); }
+    });
+    el("cancelEdit").addEventListener("click", resetForm);
+    el("resetMenu").addEventListener("click", function () {
+      if (!window.confirm("Restore the original demo menu? Your current local edits will be replaced.")) return;
+      items = demoItems.map(function (x) { return Object.assign({}, x); }); saveItems(); renderAll(); resetForm(); setStatus("Demo menu restored.");
+    });
+  }
+  function setupTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[role="tab"][data-tab]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.menu-panel[role="tabpanel"]'));
+    function activate(tab) {
+      if (!tab) return;
+      var target = el(tab.getAttribute("aria-controls")); if (!target) return;
+      tabs.forEach(function (t) { var active = t === tab; t.classList.toggle("is-active", active); t.setAttribute("aria-selected", String(active)); t.tabIndex = active ? 0 : -1; });
+      panels.forEach(function (p) { p.hidden = p !== target; });
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { activate(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0; else if (event.key === "End") next = tabs.length - 1; else return;
+        event.preventDefault(); activate(tabs[next]); tabs[next].focus();
+      });
+    });
+    if (tabs.length) activate(tabs[0]);
+  }
+  function setupQr() {
+    var urlInput = el("menuUrl"), output = el("qrOutput");
+    el("generateQr").addEventListener("click", function () {
+      var url = urlInput.value.trim(); output.textContent = "";
+      if (!/^https:\/\//i.test(url)) { output.textContent = "Enter the public HTTPS link to your published menu. A local file link cannot be scanned by customers."; return; }
+      if (typeof window.QRCode !== "function") { output.textContent = "QR library did not load. Check your internet connection and try again."; return; }
+      var holder = document.createElement("div"); holder.className = "qr-code"; output.appendChild(holder);
+      try { new window.QRCode(holder, {text:url,width:220,height:220,colorDark:"#0B3D26",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.H}); }
+      catch (e) { output.textContent = "Could not generate the QR code. Check the URL and try again."; }
+    });
+    if (location.protocol === "https:") urlInput.value = location.href.split("#")[0];
+  }
+  function setupNavigation() {
+    var toggle = el("navToggle"), menu = el("mobileMenu");
+    function setMenu(open) { if (!toggle || !menu) return; toggle.setAttribute("aria-expanded",String(open)); toggle.setAttribute("aria-label",open?"Close menu":"Open menu"); menu.hidden = !open; }
+    if (toggle && menu) {
+      toggle.addEventListener("click",function(){setMenu(toggle.getAttribute("aria-expanded")!=="true");});
+      menu.addEventListener("click",function(event){if(event.target.closest("a,button"))setMenu(false);});
+      document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!menu.hidden){setMenu(false);toggle.focus();}});
+    }
+  }
+  function setupDialogs() {
+    var dialog=el("infoDialog"), title=el("dialogTitle"), message=el("dialogMessage"), close=el("dialogClose"), last=null;
+    document.querySelectorAll(".js-open-dialog").forEach(function(button){button.addEventListener("click",function(){if(!dialog)return;title.textContent=button.dataset.title||"Not available";message.textContent=button.dataset.message||"This feature is not available yet.";last=button;if(dialog.showModal)dialog.showModal();else dialog.setAttribute("open","");close.focus();});});
+    function closeDialog(){if(dialog.close&&dialog.open)dialog.close();else{dialog.removeAttribute("open");if(last)last.focus();}}
+    if(dialog){close.addEventListener("click",closeDialog);dialog.addEventListener("close",function(){if(last&&document.contains(last))last.focus();last=null;});}
+  }
+  var year = el("year"); if (year) year.textContent = String(new Date().getFullYear());
+  setupNavigation(); setupTabs(); setupEditor(); setupQr(); setupDialogs(); renderAll();
+})();
+
+  </script>
+
+
+  <section id="ownerDashboard" class="owner-dashboard" hidden>
+    <div class="owner-topbar">
+      <div><p class="eyebrow">Restaurant workspace</p><h1>My dashboard</h1><p id="ownerEmail" class="owner-email"></p></div>
+      <button type="button" id="ownerLogout" class="btn btn-outline btn-sm">Log out</button>
+    </div>
+    <div class="owner-card">
+      <h2>Add your restaurant</h2>
+      <p>Start by creating a restaurant profile. You can add menus and categories in the next phase.</p>
+      <form id="restaurantForm" class="restaurant-form">
+        <label for="restaurantName">Restaurant name</label>
+        <input id="restaurantName" maxlength="120" minlength="2" required placeholder="e.g. Spice Route Kitchen">
+        <label for="restaurantDescription">Short description (optional)</label>
+        <textarea id="restaurantDescription" maxlength="1000" rows="3" placeholder="Tell customers about your restaurant"></textarea>
+        <button id="restaurantSubmit" type="submit" class="btn btn-primary">Create restaurant</button>
+      </form>
+      <p id="restaurantStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="owner-card">
+      <div class="restaurant-list-head"><h2>Your restaurants</h2><button id="refreshRestaurants" type="button" class="btn btn-ghost btn-sm">Refresh</button></div>
+      <div id="restaurantList"><p>Loading your restaurants…</p></div>
+    </div>
+  </section>
+  <style>
+    .owner-dashboard { min-height:75vh; background:var(--alt); padding:34px 20px 60px; }
+    .owner-topbar,.owner-card { width:min(100%,900px); margin:0 auto 20px; }
+    .owner-topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .owner-topbar h1 { font-size:clamp(2rem,6vw,3rem); margin:4px 0; }
+    .owner-email { overflow-wrap:anywhere; margin:0; }
+    .owner-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:var(--shadow); }
+    .owner-card h2 { font-size:1.35rem; }
+    .restaurant-form label { display:block; margin:14px 0 5px; font-weight:700; }
+    .restaurant-form input,.restaurant-form textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:12px; font:inherit; background:#fff; }
+    .restaurant-form input { min-height:48px; }
+    .restaurant-form textarea { resize:vertical; }
+    .restaurant-form button { margin-top:16px; }
+    #restaurantStatus { min-height:24px; margin:10px 0 0; overflow-wrap:anywhere; }
+    .restaurant-list-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .restaurant-row { padding:15px 0; border-top:1px solid var(--line); }
+    .restaurant-row:first-child { border-top:0; }
+    .restaurant-row strong { display:block; font-size:1.05rem; }
+    .restaurant-meta { font-size:.9rem; color:var(--ink-600); overflow-wrap:anywhere; }
+    .restaurant-status { display:inline-block; margin-top:6px; padding:3px 9px; border-radius:999px; background:var(--green-100); color:var(--green-700); font-size:.8rem; font-weight:700; }
+    @media(max-width:520px) { .owner-topbar { align-items:flex-start; } .owner-card { padding:18px; } }
+  </style>
+
+
+  <section id="menuWorkspace" class="owner-dashboard" hidden>
+    <div class="owner-topbar">
+      <div><p class="eyebrow">Menu management</p><h1 id="workspaceRestaurantName">Restaurant menu</h1><p class="owner-email">Manage categories and food items.</p></div>
+      <button type="button" id="backToRestaurants" class="btn btn-outline btn-sm">← Restaurants</button>
+    </div>
+    <div class="owner-card">
+      <h2>Categories</h2>
+      <form id="categoryForm" class="restaurant-form">
+        <label for="categoryName">New category</label>
+        <input id="categoryName" maxlength="80" minlength="1" required placeholder="e.g. Starters">
+        <button id="categorySubmit" type="submit" class="btn btn-primary">Add category</button>
+      </form>
+      <p id="categoryStatus" role="status" aria-live="polite"></p>
+      <div id="categoryList"></div>
+    </div>
+    <div class="owner-card">
+      <h2>Add menu item</h2>
+      <form id="itemForm" class="restaurant-form">
+        <label for="cloudItemName">Item name</label>
+        <input id="cloudItemName" maxlength="120" minlength="1" required placeholder="e.g. Paneer Tikka">
+        <label for="cloudItemDescription">Description (optional)</label>
+        <textarea id="cloudItemDescription" rows="2" maxlength="1000" placeholder="Short description"></textarea>
+        <label for="cloudItemPrice">Price (₹)</label>
+        <input id="cloudItemPrice" type="number" min="0" step="0.01" required placeholder="220">
+        <label for="cloudItemCategory">Category</label>
+        <select id="cloudItemCategory"><option value="">Uncategorized</option></select>
+        <label for="cloudItemType">Food type</label>
+        <select id="cloudItemType">
+          <option value="vegetarian">Vegetarian</option>
+          <option value="non_vegetarian">Non-vegetarian</option>
+          <option value="vegan">Vegan</option>
+        </select>
+        <button id="itemSubmit" type="submit" class="btn btn-primary">Add menu item</button>
+      </form>
+      <p id="itemStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="owner-card">
+      <div class="restaurant-list-head"><h2>Menu items</h2><button id="refreshMenu" type="button" class="btn btn-ghost btn-sm">Refresh</button></div>
+      <div id="menuItemList"><p>No menu items loaded.</p></div>
+    </div>
+  </section>
+  <style>
+    .menu-item-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:15px 0; border-top:1px solid var(--line); }
+    .menu-item-row:first-child { border-top:0; }
+    .menu-item-row strong { display:block; }
+    .menu-item-row p { margin:4px 0; }
+    .menu-item-actions { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+    .small-action { border:1px solid var(--line); background:#fff; color:var(--green-700); padding:7px 10px; border-radius:9px; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+    .category-chip { display:inline-flex; align-items:center; gap:8px; margin:5px 6px 5px 0; padding:7px 10px; background:var(--green-100); color:var(--green-700); border-radius:999px; font-weight:700; }
+    @media(max-width:480px) { .menu-item-row { flex-direction:column; } .menu-item-actions { flex-direction:row; align-items:center; } }
+  </style>
+
+  <dialog id="authDialog" class="app-dialog" aria-labelledby="authTitle">
+    <div class="dialog-inner">
+      <button type="button" id="authClose" class="dialog-x" aria-label="Close">×</button>
+      <p class="eyebrow">MenuSpark account</p>
+      <h2 id="authTitle">Create your account</h2>
+      <p id="authIntro">Register with your email to get started.</p>
+      <form id="authForm">
+        <label for="authEmail">Email address</label>
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+        <button id="authSubmit" class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+      <p id="authStatus" role="status" aria-live="polite"></p>
+      <p class="auth-switch"><span id="authSwitchText">Already have an account?</span>
+        <button type="button" id="authSwitch" class="text-button">Log in</button>
+      </p>
+    </div>
+  </dialog>
+  <style>
+    .app-dialog { width:min(92vw,440px); border:0; border-radius:20px; padding:0; box-shadow:0 20px 70px rgba(0,0,0,.25); }
+    .app-dialog::backdrop { background:rgba(10,25,17,.58); }
+    .dialog-inner { position:relative; padding:28px; }
+    .dialog-inner h2 { margin:8px 0; }
+    .dialog-inner label { display:block; margin:14px 0 5px; font-weight:700; color:var(--ink-900); }
+    .dialog-inner input { width:100%; min-height:48px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+    .dialog-inner input:focus { outline:3px solid var(--green-100); border-color:var(--green-700); }
+    #authSubmit { margin-top:20px; }
+    #authStatus { min-height:24px; margin:12px 0 0; font-size:.92rem; overflow-wrap:anywhere; }
+    .dialog-x { position:absolute; top:12px; right:14px; border:0; background:transparent; font-size:28px; cursor:pointer; color:var(--ink-700); }
+    .auth-switch { margin:12px 0 0; font-size:.92rem; }
+    .text-button { border:0; background:none; color:var(--green-700); font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function () {
+    "use strict";
+    var SUPABASE_URL = "https://lougthlywbsuzcbjkvbl.supabase.co";
+    var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JR95hQYcirOyz1eMoHGkvQ_KdK_dAu9";
+    var client = null, mode = "signup";
+    var landingMain = document.getElementById("main");
+    var siteHeader = document.querySelector(".site-header");
+    var siteFooter = document.querySelector(".site-footer");
+    var dashboard = document.getElementById("ownerDashboard");
+    var workspace = document.getElementById("menuWorkspace");
+    var selectedRestaurant = null;
+    var categoryCache = [];
+    var dialog = document.getElementById("authDialog");
+    var form = document.getElementById("authForm");
+    var email = document.getElementById("authEmail");
+    var password = document.getElementById("authPassword");
+    var status = document.getElementById("authStatus");
+    var submit = document.getElementById("authSubmit");
+    var title = document.getElementById("authTitle");
+    var intro = document.getElementById("authIntro");
+    var switchText = document.getElementById("authSwitchText");
+    var switchButton = document.getElementById("authSwitch");
+
+    function showDashboard(user) {
+      if (landingMain) landingMain.hidden = true;
+      if (siteHeader) siteHeader.hidden = true;
+      if (siteFooter) siteFooter.hidden = true;
+      workspace.hidden = true;
+      dashboard.hidden = false;
+      document.getElementById("ownerEmail").textContent = user && user.email ? user.email : "";
+      loadRestaurants();
+    }
+    function showLanding() {
+      dashboard.hidden = true;
+      workspace.hidden = true;
+      if (landingMain) landingMain.hidden = false;
+      if (siteHeader) siteHeader.hidden = false;
+      if (siteFooter) siteFooter.hidden = false;
+    }
+    function setRestaurantStatus(message, isError) {
+      var node = document.getElementById("restaurantStatus");
+      node.textContent = message || "";
+      node.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    function slugify(value) {
+      return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    async function loadRestaurants() {
+      var list = document.getElementById("restaurantList");
+      list.textContent = "Loading your restaurants…";
+      var result = await client.from("restaurants")
+        .select("id,name,slug,description,is_published,created_at")
+        .order("created_at", { ascending: false });
+      if (result.error) {
+        list.textContent = "Could not load restaurants: " + result.error.message;
+        return;
+      }
+      if (!result.data.length) {
+        list.textContent = "No restaurants yet. Use the form above to create your first restaurant.";
+        return;
+      }
+      list.innerHTML = "";
+      result.data.forEach(function (restaurant) {
+        var row = document.createElement("article");
+        row.className = "restaurant-row";
+        var name = document.createElement("strong");
+        name.textContent = restaurant.name;
+        var slug = document.createElement("div");
+        slug.className = "restaurant-meta";
+        slug.textContent = "Menu address: " + restaurant.slug;
+        var status = document.createElement("span");
+        status.className = "restaurant-status";
+        status.textContent = restaurant.is_published ? "Published" : "Draft";
+        row.append(name, slug, status);
+        var manage = document.createElement("button");
+        manage.type = "button";
+        manage.className = "btn btn-outline btn-sm";
+        manage.textContent = "Manage menu";
+        manage.style.marginTop = "12px";
+        manage.addEventListener("click", function () { openMenuWorkspace(restaurant); });
+        row.appendChild(manage);
+        if (restaurant.description) {
+          var description = document.createElement("p");
+          description.textContent = restaurant.description;
+          row.appendChild(description);
+        }
+        list.appendChild(row);
+      });
+    }
+
+    function showRestaurantsView() {
+      workspace.hidden = true;
+      dashboard.hidden = false;
+    }
+    function openMenuWorkspace(restaurant) {
+      selectedRestaurant = restaurant;
+      document.getElementById("workspaceRestaurantName").textContent = restaurant.name;
+      dashboard.hidden = true;
+      workspace.hidden = false;
+      loadCategoriesAndItems();
+    }
+    function setWorkspaceStatus(id, message, isError) {
+      var node = document.getElementById(id);
+      node.textContent = message || "";
+      node.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    async function loadCategoriesAndItems() {
+      if (!selectedRestaurant) return;
+      var catResult = await client.from("categories")
+        .select("id,name,display_order")
+        .eq("restaurant_id", selectedRestaurant.id)
+        .order("display_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (catResult.error) {
+        setWorkspaceStatus("categoryStatus", "Could not load categories: " + catResult.error.message, true);
+        return;
+      }
+      categoryCache = catResult.data || [];
+      var catList = document.getElementById("categoryList");
+      catList.innerHTML = "";
+      var select = document.getElementById("cloudItemCategory");
+      select.innerHTML = '<option value="">Uncategorized</option>';
+      categoryCache.forEach(function (category) {
+        var chip = document.createElement("span");
+        chip.className = "category-chip";
+        chip.textContent = category.name;
+        catList.appendChild(chip);
+        var option = document.createElement("option");
+        option.value = category.id;
+        option.textContent = category.name;
+        select.appendChild(option);
+      });
+      if (!categoryCache.length) catList.textContent = "No categories yet. Add one above.";
+      var itemResult = await client.from("menu_items")
+        .select("id,name,description,price,item_type,is_available,category_id")
+        .eq("restaurant_id", selectedRestaurant.id)
+        .order("display_order", { ascending: true })
+        .order("name", { ascending: true });
+      var itemList = document.getElementById("menuItemList");
+      if (itemResult.error) {
+        itemList.textContent = "Could not load menu items: " + itemResult.error.message;
+        return;
+      }
+      itemList.innerHTML = "";
+      if (!itemResult.data.length) {
+        itemList.textContent = "No menu items yet. Add your first item above.";
+        return;
+      }
+      itemResult.data.forEach(function (item) {
+        var row = document.createElement("article");
+        row.className = "menu-item-row";
+        var info = document.createElement("div");
+        var name = document.createElement("strong");
+        name.textContent = item.name;
+        var price = document.createElement("div");
+        price.className = "restaurant-meta";
+        price.textContent = "₹" + Number(item.price).toFixed(2) + " · " + item.item_type.replace("_", " ");
+        info.append(name, price);
+        if (item.description) {
+          var description = document.createElement("p");
+          description.textContent = item.description;
+          info.appendChild(description);
+        }
+        var category = categoryCache.find(function (c) { return c.id === item.category_id; });
+        if (category) {
+          var cat = document.createElement("div");
+          cat.className = "restaurant-meta";
+          cat.textContent = category.name;
+          info.appendChild(cat);
+        }
+        var actions = document.createElement("div");
+        actions.className = "menu-item-actions";
+        var availability = document.createElement("span");
+        availability.className = "restaurant-status";
+        availability.textContent = item.is_available ? "Available" : "Sold out";
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "small-action";
+        toggle.textContent = item.is_available ? "Mark sold out" : "Mark available";
+        toggle.addEventListener("click", function () { toggleItemAvailability(item); });
+        actions.append(availability, toggle);
+        row.append(info, actions);
+        itemList.appendChild(row);
+      });
+    }
+    async function toggleItemAvailability(item) {
+      var result = await client.from("menu_items")
+        .update({ is_available: !item.is_available })
+        .eq("id", item.id)
+        .eq("restaurant_id", selectedRestaurant.id);
+      if (result.error) {
+        setWorkspaceStatus("itemStatus", "Could not update item: " + result.error.message, true);
+        return;
+      }
+      setWorkspaceStatus("itemStatus", "Item availability updated.");
+      loadCategoriesAndItems();
+    }
+
+    function say(message, isError) {
+      status.textContent = message;
+      status.style.color = isError ? "#B3261E" : "var(--green-700)";
+    }
+    function setMode(next) {
+      mode = next;
+      var signingUp = mode === "signup";
+      title.textContent = signingUp ? "Create your account" : "Welcome back";
+      intro.textContent = signingUp ? "Register with your email to get started." : "Log in to your MenuSpark account.";
+      submit.textContent = signingUp ? "Create account" : "Log in";
+      password.autocomplete = signingUp ? "new-password" : "current-password";
+      switchText.textContent = signingUp ? "Already have an account?" : "New to MenuSpark?";
+      switchButton.textContent = signingUp ? "Log in" : "Create account";
+      say("");
+    }
+    function openAuth(next) {
+      setMode(next || "signup");
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+      email.focus();
+    }
+    function closeAuth() {
+      if (dialog.close && dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+    }
+    document.querySelectorAll(".js-auth-open").forEach(function (button) {
+      button.addEventListener("click", function () { openAuth(button.dataset.authMode); });
+    });
+    document.getElementById("authClose").addEventListener("click", closeAuth);
+    switchButton.addEventListener("click", function () {
+      setMode(mode === "signup" ? "login" : "signup");
+    });
+
+    if (window.supabase && window.supabase.createClient) {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } else {
+      say("Supabase library could not load. Check your internet connection and reopen this page.", true);
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!client) { say("Supabase is not connected. Check your internet connection.", true); return; }
+      var address = email.value.trim();
+      var secret = password.value;
+      submit.disabled = true;
+      submit.textContent = mode === "signup" ? "Creating account…" : "Logging in…";
+      say("Connecting securely to Supabase…");
+      try {
+        var result = mode === "signup"
+          ? await client.auth.signUp({ email: address, password: secret })
+          : await client.auth.signInWithPassword({ email: address, password: secret });
+        if (result.error) throw result.error;
+        if (mode === "signup" && result.data.user && !result.data.session) {
+          say("Registration received. Check your email and confirm your address, then return here to log in.");
+        } else if (result.data.user) {
+          say("Signed in as " + result.data.user.email + ".");
+          password.value = "";
+          closeAuth();
+          showDashboard(result.data.user);
+        } else {
+          say("Request completed. Check your email for the next step.");
+        }
+      } catch (error) {
+        say(error.message || "Authentication failed. Please try again.", true);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = mode === "signup" ? "Create account" : "Log in";
+      }
+    });
+
+
+    document.getElementById("backToRestaurants").addEventListener("click", showRestaurantsView);
+    document.getElementById("refreshMenu").addEventListener("click", loadCategoriesAndItems);
+    document.getElementById("categoryForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!selectedRestaurant) return;
+      var name = document.getElementById("categoryName").value.trim();
+      if (!name) return;
+      var button = document.getElementById("categorySubmit");
+      button.disabled = true;
+      button.textContent = "Adding…";
+      try {
+        var result = await client.from("categories").insert({
+          restaurant_id: selectedRestaurant.id,
+          name: name
+        }).select("id").single();
+        if (result.error) throw result.error;
+        document.getElementById("categoryForm").reset();
+        setWorkspaceStatus("categoryStatus", "Category added.");
+        await loadCategoriesAndItems();
+      } catch (error) {
+        setWorkspaceStatus("categoryStatus", error.message || "Could not add category.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Add category";
+      }
+    });
+    document.getElementById("itemForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!selectedRestaurant) return;
+      var name = document.getElementById("cloudItemName").value.trim();
+      var price = Number(document.getElementById("cloudItemPrice").value);
+      if (!name || !Number.isFinite(price) || price < 0) {
+        setWorkspaceStatus("itemStatus", "Enter a valid item name and non-negative price.", true);
+        return;
+      }
+      var button = document.getElementById("itemSubmit");
+      button.disabled = true;
+      button.textContent = "Adding…";
+      try {
+        var payload = {
+          restaurant_id: selectedRestaurant.id,
+          name: name,
+          description: document.getElementById("cloudItemDescription").value.trim() || null,
+          price: price,
+          item_type: document.getElementById("cloudItemType").value,
+          category_id: document.getElementById("cloudItemCategory").value || null
+        };
+        var result = await client.from("menu_items").insert(payload).select("id").single();
+        if (result.error) throw result.error;
+        document.getElementById("itemForm").reset();
+        setWorkspaceStatus("itemStatus", "Menu item added.");
+        await loadCategoriesAndItems();
+      } catch (error) {
+        setWorkspaceStatus("itemStatus", error.message || "Could not add menu item.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Add menu item";
+      }
+    });
+
+    document.getElementById("restaurantForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!client) return;
+      var name = document.getElementById("restaurantName").value.trim();
+      var description = document.getElementById("restaurantDescription").value.trim();
+      var slug = slugify(name);
+      if (name.length < 2 || !slug) {
+        setRestaurantStatus("Enter a restaurant name containing at least one English letter or number.", true);
+        return;
+      }
+      var button = document.getElementById("restaurantSubmit");
+      button.disabled = true;
+      button.textContent = "Creating…";
+      setRestaurantStatus("Saving your restaurant…");
+      try {
+        var sessionResult = await client.auth.getSession();
+        var user = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user;
+        if (!user) throw new Error("Your session has expired. Please log in again.");
+        var insertResult = await client.from("restaurants").insert({
+          owner_id: user.id,
+          name: name,
+          slug: slug,
+          description: description || null
+        }).select("id,name,slug").single();
+        if (insertResult.error) throw insertResult.error;
+        document.getElementById("restaurantForm").reset();
+        setRestaurantStatus("Restaurant created successfully.");
+        await loadRestaurants();
+      } catch (error) {
+        setRestaurantStatus(error.message || "Could not create restaurant.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create restaurant";
+      }
+    });
+    document.getElementById("refreshRestaurants").addEventListener("click", loadRestaurants);
+    document.getElementById("ownerLogout").addEventListener("click", async function () {
+      var result = await client.auth.signOut();
+      if (result.error) { setRestaurantStatus(result.error.message, true); return; }
+      showLanding();
+      openAuth("login");
+    });
+    if (client) {
+      client.auth.getSession().then(function (result) {
+        if (result.data && result.data.session) showDashboard(result.data.session.user);
+      });
+      client.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_IN" && session) showDashboard(session.user);
+        if (event === "SIGNED_OUT") showLanding();
+      });
+    }
+  })();
+  </script>
+
+</body>
+</html>
