@@ -350,3 +350,124 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
     .dialog-x { position:absolute; top:12px; right:14px; border:0; background:transparent; font-size:28px; cursor:pointer; color:var(--ink-700); }
     .auth-switch { margin:12px 0 0; font-size:.92rem; }
     .text-button { border:0; background:none; color:var(--green-700); font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; }
+   /* ---------- MenuSpark Premium Design ---------- */
+:root {
+  --green-900: #123B2A;
+  --green-700: #1D5A40;
+  --green-600: #2D7655;
+  --green-100: #E8F0E8;
+  --saffron-600: #A9823B;
+  --saffron-500: #D5B66F;
+  --ink-900: #18251E;
+  --ink-700: #46564B;
+  --ink-600: #68766C;
+  --line: #E4E5D9;
+  --alt: #F5F3EA;
+  --shadow: 0 14px 36px rgba(18, 59, 42, .09);
+}
+
+body { background: #FBFAF5; }
+
+.site-header {
+  background: rgba(251, 250, 245, .96);
+  border-bottom-color: rgba(29, 90, 64, .12);
+}
+
+.logo { letter-spacing: -.035em; }
+.logo .accent, .accent { color: var(--saffron-600); }
+.nav-desktop a:hover { color: var(--saffron-600); }
+
+.btn { transition: transform .18s ease, background .2s ease, box-shadow .2s ease; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #B99750, #92702F);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(146, 112, 47, .22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #A98742, #7F6128);
+  box-shadow: 0 10px 24px rgba(146, 112, 47, .28);
+}
+
+.btn-outline { color: var(--green-700); border-color: rgba(29, 90, 64, .42); }
+.btn-outline:hover, .btn-ghost:hover { background: var(--green-100); }
+
+.notice { background: #102F22; letter-spacing: .01em; }
+
+.hero {
+  position: relative;
+  padding: 58px 0 72px;
+  color: #fff;
+  background:
+    radial-gradient(680px 380px at 88% 8%, rgba(213, 182, 111, .18), transparent 62%),
+    radial-gradient(640px 420px at 4% 100%, rgba(83, 133, 99, .24), transparent 65%),
+    linear-gradient(135deg, #123B2A 0%, #194B35 58%, #0E3022 100%);
+}
+
+.hero h1 { max-width: 680px; color: #FFFDF6; letter-spacing: -.045em; }
+.hero .lead { max-width: 590px; color: rgba(255,255,255,.82); }
+
+.hero .eyebrow {
+  color: #F1D99F;
+  background: rgba(213, 182, 111, .13);
+  border: 1px solid rgba(213, 182, 111, .34);
+}
+
+.hero-note { color: rgba(255,255,255,.68); }
+.hero .btn-outline { color: #FFFDF6; border-color: rgba(255,255,255,.52); }
+.hero .btn-outline:hover { color: #fff; background: rgba(255,255,255,.1); }
+
+.phone {
+  background: linear-gradient(145deg, #D9C38D, #92733B);
+  box-shadow: 0 28px 70px rgba(0,0,0,.3);
+  transform: rotate(-1.5deg);
+}
+
+.phone-screen { background: #FBFAF5; }
+.qr-box { background: #F0EEE4; }
+.section { background-color: #FBFAF5; }
+.section-alt { background: #F2F0E6; }
+
+.section-head h2 { color: var(--green-900); letter-spacing: -.035em; }
+
+.card {
+  border-color: rgba(29, 90, 64, .12);
+  border-radius: 20px;
+  box-shadow: 0 8px 26px rgba(18, 59, 42, .045);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.grid-3 > .card:hover, .status-grid > .card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(169, 130, 59, .38);
+  box-shadow: 0 16px 34px rgba(18, 59, 42, .09);
+}
+
+.icon { color: var(--green-700); background: #E8F0E8; }
+.step-num { background: linear-gradient(135deg, #B99750, #92702F); }
+.menu-preview { border-radius: 22px; }
+.menu-head { background: linear-gradient(135deg, #174B35, #286747); }
+.tab.is-active { background: var(--green-700); border-color: var(--green-700); }
+.plan { border-radius: 20px; }
+
+.plan-featured {
+  border: 2px solid #C3A45E;
+  box-shadow: 0 18px 42px rgba(146, 112, 47, .12);
+}
+
+.ribbon { background: linear-gradient(135deg, #B99750, #92702F); }
+.faq-item { border-color: rgba(29, 90, 64, .13); border-radius: 16px; }
+.site-footer { background: #102F22; }
+.site-footer .accent, .footer-links a:hover { color: #E0C47F; }
+.dialog, .app-dialog { background: #FBFAF5; }
+.dialog::backdrop, .app-dialog::backdrop { background: rgba(9, 27, 18, .68); }
+
+@media (min-width: 960px) {
+  .hero { padding: 88px 0 100px; }
+  .hero-grid { gap: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .btn { transition: none; }
+}
